@@ -2,6 +2,7 @@
 using GymManagementSystem.Entities;
 using GymManagementSystem.Repostiroies.Classes;
 using GymManagementSystem.Repostiroies.Interfaces;
+using GymManagementSystem.Services.Interfaces;
 using GymManagementSystem.ViewModels.Plans;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -10,29 +11,21 @@ namespace GymManagementSystem.Controllers
 {
     public class PlanController : Controller
     {
-        private readonly IPlanRepository _planRepo;
-        public PlanController(IPlanRepository planRepo)
+        private readonly IPlanService _planService;
+
+        public PlanController(IPlanService planService)
         {
-            this._planRepo = planRepo;
+            _planService = planService;
         }
 
         public async Task<IActionResult> Index(CancellationToken ct)
         {
-            var plans = await _planRepo.GetAllAsync(ct: ct);
-            var plansViewModel = plans.Select(P => new PlanViewModel()
-            {
-                Id = P.Id,
-                Name = P.Name,
-                Description = P.Description,
-                Price = P.Price,
-                DurationDays = P.DurationDays,
-                IsActive = P.IsActive
-            });
+            var plansViewModel = await _planService.GetAllAsync(ct);
             return View(plansViewModel);
 
         }
 
-        public async Task<IActionResult> EditAsync(int id,CancellationToken ct)
+        public async Task<IActionResult> Edit(int id,CancellationToken ct)
         {
             if(id <= 0)
             {
@@ -40,20 +33,14 @@ namespace GymManagementSystem.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
-            var plan = await _planRepo.GetByIdAsync(id, ct);
-            if(plan == null)
+            var plan = await _planService.GetPlanToUpdateAsync(id,ct);
+            if(plan is null)
             {
                 TempData[" ErrorMessage"] = "Plan not found";
                 return RedirectToAction(nameof(Index)) ;
             }
-            var planVM = new UpdatePlanViewModel()
-            {
-                PlanName = plan.Name,
-                Description = plan.Description,
-                DurationDays = plan.DurationDays,
-                Price = plan.Price
-            };
-            return View(planVM);
+       
+            return View(plan);
 
            
         }
@@ -67,23 +54,13 @@ namespace GymManagementSystem.Controllers
                 return View(model);
             }
 
-            var plan = await _planRepo.GetByIdAsync(id, ct);
-            if (plan is null)
+
+
+            var result = await _planService.UpdateAsync(id, model, ct);
+            if (!result)
             {
-                TempData["ErrorMessage"] = "Plan not found";
+                TempData[" ErrorMessage"] = "Plan not found";
                 return RedirectToAction(nameof(Index));
-            }
-
-            plan.Price = model.Price;
-            plan.DurationDays = model.DurationDays;
-            plan.Description = model.Description;
-            plan.UpdatedAt = DateTime.Now;
-
-            var result = await _planRepo.UpdateAsync(ct);
-            if (result == 0)
-            {
-                ModelState.AddModelError("", "Failed to update plan");
-                return View(model);
             }
 
             TempData["SuccessMessage"] = "Plan updated successfully";
