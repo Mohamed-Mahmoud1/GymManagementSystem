@@ -6,5 +6,7 @@ namespace GymManagementSystem.Repostiroies.Interfaces
     {
         Task<IEnumerable<Plan>> GetAllAsync(bool tracking = false, CancellationToken ct = default);
         Task<Plan?> GetByIdAsync(int id, CancellationToken ct = default);
+
+        Task<int> UpdateAsync(CancellationToken ct = default);
     }
 }

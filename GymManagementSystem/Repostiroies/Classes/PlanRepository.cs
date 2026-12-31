@@ -2,6 +2,7 @@
 using GymManagementSystem.Entities;
 using GymManagementSystem.Repostiroies.Interfaces;
 using Microsoft.EntityFrameworkCore;
+using System.Numerics;
 
 namespace GymManagementSystem.Repostiroies.Classes
 {
@@ -26,6 +27,12 @@ namespace GymManagementSystem.Repostiroies.Classes
             return await _dbContext.Plans.FindAsync( [id] , ct);
         }
 
-    
+
+
+        public async Task<int> UpdateAsync(CancellationToken ct = default)
+        {
+            
+            return await _dbContext.SaveChangesAsync(ct);
+        }
     }
 }
