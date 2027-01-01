@@ -9,8 +9,21 @@ namespace GymManagementSystem.Services.Classes
         private readonly IPlanRepository _planRepo;
         public PlanService(IPlanRepository planRepo)
         {
-            this._planRepo = planRepo;
+            _planRepo = planRepo;
         }
+
+        public async Task<bool> ChangeStatusAsync(int id, CancellationToken ct = default)
+        {
+            var plan = await _planRepo.GetByIdAsync(id, ct);
+            if (plan is null)
+            {
+                return false;                 
+            }
+            plan.IsActive = !plan.IsActive;
+            plan.UpdatedAt = DateTime.Now;
+            return await _planRepo.UpdateAsync(ct) > 0;
+        }
+
         public async Task<IEnumerable<PlanViewModel>> GetAllAsync(CancellationToken ct)
         {
             var plans = await _planRepo.GetAllAsync(ct: ct);

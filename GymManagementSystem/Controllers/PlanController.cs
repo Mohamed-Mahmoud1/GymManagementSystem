@@ -66,5 +66,17 @@ namespace GymManagementSystem.Controllers
             TempData["SuccessMessage"] = "Plan updated successfully";
             return RedirectToAction(nameof(Index));
         }
+        [HttpPost]
+        public async Task<IActionResult> ToggleStatus(int id , CancellationToken ct)
+        {
+             var result = await  _planService.ChangeStatusAsync(id, ct);
+
+            if(result)
+                TempData["SuccessMessage"] = "Plan updated successfully";
+            else
+                TempData[" ErrorMessage"] = "Plan not found";
+
+            return RedirectToAction(nameof(Index));
+        }
     }
 }

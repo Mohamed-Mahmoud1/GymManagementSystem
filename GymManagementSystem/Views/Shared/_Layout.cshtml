@@ -31,7 +31,7 @@
                 </div>
                 <div class="nav-group">
                     <div class="nav-label">People</div>
-                    <a class="nav-link-r" href="#"><i class="bi bi-people"></i> Members</a>
+                    <a class="nav-link-r" asp-controller="Member" asp-action="Index" ><i class="bi bi-people"></i> Members</a>
                     <a class="nav-link-r" href="#"><i class="bi bi-person-badge"></i> Trainers</a>
                 </div>
                 <div class="nav-group">
@@ -69,7 +69,9 @@
         </div>
     </div>
 
-    <script src="~/js/site.js"></script>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
